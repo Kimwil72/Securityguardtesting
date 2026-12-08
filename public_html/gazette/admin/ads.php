@@ -11,10 +11,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
-admin_head('Ads'); ?>
-<h1>Ads</h1>
+admin_head('Ad codes'); ?>
+<h1>Ad codes</h1>
 <?= flash() ?>
-<p>Paste the ad code from your ad network (for example Google AdSense or a direct sponsor’s banner HTML) into each slot. Leave a slot empty to hide it. Signed-in staff see empty slots as dashed boxes on the site.</p>
+<p><b>Paid sponsors come first:</b> when a slot has a live sponsor (Admin › Sponsors), their banner shows; otherwise the code below is used. Paste the ad code from your ad network (for example Google AdSense) into each slot. Leave a slot empty to hide it. Signed-in staff see empty slots as dashed boxes on the site.</p>
 <form method="post">
   <?= csrf_field() ?>
   <label for="head_code">Site-wide code for the page head</label>
@@ -24,7 +24,6 @@ admin_head('Ads'); ?>
     <label for="ad_<?= e($k) ?>"><?= e($label) ?> <span class="hint">(<?= e($size) ?>)</span></label>
     <textarea id="ad_<?= e($k) ?>" name="ad_<?= e($k) ?>" style="min-height:110px;font-family:monospace;font-size:14px"><?= e(setting('ad_' . $k)) ?></textarea>
   <?php endforeach ?>
-  <p class="hint">A simple sponsor banner: <code>&lt;a href="https://sponsor.com"&gt;&lt;img src="uploads/banner.jpg" alt="Sponsor"&gt;&lt;/a&gt;</code></p>
   <p style="margin-top:20px"><button class="abtn red">Save ads</button></p>
 </form>
 <p class="hint">Only paste code from ad networks you trust — it runs on every visitor’s page. For AdSense you also need an <b>ads.txt</b> file in public_html (AdSense gives you its contents).</p>

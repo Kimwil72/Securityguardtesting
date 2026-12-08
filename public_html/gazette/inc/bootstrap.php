@@ -76,6 +76,14 @@ function db(): PDO
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS idx_pub ON articles(status, published_at);
+      CREATE TABLE IF NOT EXISTS sponsors(
+        id INTEGER PRIMARY KEY, name TEXT NOT NULL, slot TEXT NOT NULL, image TEXT NOT NULL DEFAULT '',
+        link TEXT NOT NULL DEFAULT '', alt TEXT NOT NULL DEFAULT '', starts_on TEXT NOT NULL DEFAULT '',
+        ends_on TEXT NOT NULL DEFAULT '', weight INTEGER NOT NULL DEFAULT 1, active INTEGER NOT NULL DEFAULT 1,
+        notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS sponsor_stats(
+        sponsor_id INTEGER NOT NULL, day TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 0, clicks INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY(sponsor_id, day));
       CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS login_attempts(ip TEXT NOT NULL, ts INTEGER NOT NULL);
     ");
@@ -227,15 +235,71 @@ function set_setting(string $k, string $v): void
     db()->prepare('INSERT INTO settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value')->execute([$k, $v]);
 }
 
-/* Ad slot. Code is pasted by the admin (e.g. Google AdSense) and printed as-is.
+/* Saves an uploaded image from $_FILES[$field]. Returns the new file name, '' if none was sent, or null on error. */
+function save_upload(string $field, array &$errors): ?string
+{
+    $f = $_FILES[$field] ?? null;
+    if (!$f || $f['error'] === UPLOAD_ERR_NO_FILE) return '';
+    $types = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp', IMAGETYPE_GIF => 'gif'];
+    $info = $f['error'] === UPLOAD_ERR_OK ? @getimagesize($f['tmp_name']) : false;
+    if ($f['error'] !== UPLOAD_ERR_OK) { $errors[] = 'Image upload failed (it may be larger than the server allows).'; return null; }
+    if ($f['size'] > MAX_UPLOAD) { $errors[] = 'Image must be under ' . (MAX_UPLOAD >> 20) . ' MB.'; return null; }
+    if (!$info || !isset($types[$info[2]])) { $errors[] = 'Image must be a JPG, PNG, WebP or GIF.'; return null; }
+    if (!is_dir(UPLOAD_DIR)) mkdir(UPLOAD_DIR, 0755, true);
+    $name = date('Ymd') . '-' . bin2hex(random_bytes(6)) . '.' . $types[$info[2]];
+    if (!move_uploaded_file($f['tmp_name'], UPLOAD_DIR . '/' . $name)) { $errors[] = 'Could not save the image. Check that the uploads folder is writable.'; return null; }
+    return $name;
+}
+
+/* ---------- Sponsors ---------- */
+function is_bot(): bool
+{
+    return (bool)preg_match('/bot|crawl|spider|slurp|preview|fetch|monitor|curl|wget|python|headless|lighthouse/i', $_SERVER['HTTP_USER_AGENT'] ?? 'bot');
+}
+function sponsor_status(array $s): string
+{
+    $today = date('Y-m-d');
+    if (!$s['active']) return 'Paused';
+    if ($s['starts_on'] !== '' && $s['starts_on'] > $today) return 'Scheduled';
+    if ($s['ends_on'] !== '' && $s['ends_on'] < $today) return 'Ended';
+    return 'Live';
+}
+function sponsor_count(int $id, string $col): void
+{
+    if (is_admin() || is_bot() || !in_array($col, ['views', 'clicks'], true)) return;
+    db()->prepare("INSERT INTO sponsor_stats(sponsor_id, day, $col) VALUES(?, ?, 1)
+                   ON CONFLICT(sponsor_id, day) DO UPDATE SET $col = $col + 1")->execute([$id, date('Y-m-d')]);
+}
+/* Picks one live sponsor for a slot; sponsors with a higher weight show more often. */
+function pick_sponsor(string $slot): ?array
+{
+    $today = date('Y-m-d');
+    $q = db()->prepare("SELECT * FROM sponsors WHERE slot=? AND active=1 AND image<>''
+                        AND (starts_on='' OR starts_on<=?) AND (ends_on='' OR ends_on>=?)");
+    $q->execute([$slot, $today, $today]);
+    $list = $q->fetchAll();
+    if (!$list) return null;
+    $total = array_sum(array_map(fn($s) => max(1, (int)$s['weight']), $list));
+    $r = random_int(1, $total);
+    foreach ($list as $s) { $r -= max(1, (int)$s['weight']); if ($r <= 0) return $s; }
+    return $list[0];
+}
+
+/* Ad slot: a live paid sponsor first; otherwise the AdSense/ad-network code pasted in Admin › Ads.
    Empty slots show nothing to visitors and a dashed placeholder to signed-in staff. */
 function ad(string $slot): string
 {
+    if ($s = pick_sponsor($slot)) {
+        sponsor_count((int)$s['id'], 'views');
+        $img = '<img src="' . BASE . 'uploads/' . e(basename($s['image'])) . '" alt="' . e($s['alt'] ?: $s['name']) . '" loading="lazy">';
+        $inner = $s['link'] !== '' ? '<a href="' . BASE . 'go.php?id=' . (int)$s['id'] . '" rel="sponsored noopener" target="_blank">' . $img . '</a>' : $img;
+        return '<div class="ad ad-' . e($slot) . '"><span class="ad-l">Sponsored</span>' . $inner . '</div>';
+    }
     $code = trim(setting('ad_' . $slot));
     if ($code !== '') return '<div class="ad ad-' . e($slot) . '"><span class="ad-l">Advertisement</span>' . $code . '</div>';
     if (is_admin() && isset(AD_SLOTS[$slot])) {
         [$label, $size] = AD_SLOTS[$slot];
-        return '<div class="ad ad-' . e($slot) . ' ad-empty">Ad slot: ' . e($label) . ' (' . e($size) . ') — add code in Admin › Ads</div>';
+        return '<div class="ad ad-' . e($slot) . ' ad-empty">Ad slot: ' . e($label) . ' (' . e($size) . ') — add a sponsor or ad code in Admin</div>';
     }
     return '';
 }

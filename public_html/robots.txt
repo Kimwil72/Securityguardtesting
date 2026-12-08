@@ -1,6 +1,8 @@
 User-Agent: *
 Allow: /
 Disallow: /thank-you/
+Disallow: /gazette/go.php
+Disallow: /gazette/admin/
 
 Sitemap: https://securityguardtesting.com/sitemap.xml
 

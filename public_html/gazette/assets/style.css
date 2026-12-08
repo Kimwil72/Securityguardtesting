@@ -158,3 +158,4 @@ nav{border-top:1px solid var(--rule)}
 .news .wrap{align-items:center}
 nav.crumb{background:none;border:0;position:static;color:var(--mute);padding-inline:0}
 nav.crumb a{color:var(--mute)}nav.crumb a:hover{color:var(--blue)}
+.ad img{max-width:100%;height:auto;display:block;margin:0 auto}

@@ -32,21 +32,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($a['title'] === '') $errors[] = 'Title is required.';
 
     // Image upload
-    $f = $_FILES['image'] ?? null;
-    if ($f && $f['error'] !== UPLOAD_ERR_NO_FILE) {
-        $types = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp', IMAGETYPE_GIF => 'gif'];
-        $info = $f['error'] === UPLOAD_ERR_OK ? @getimagesize($f['tmp_name']) : false;
-        if ($f['error'] !== UPLOAD_ERR_OK) $errors[] = 'Image upload failed (it may be larger than the server allows).';
-        elseif ($f['size'] > MAX_UPLOAD) $errors[] = 'Image must be under ' . (MAX_UPLOAD >> 20) . ' MB.';
-        elseif (!$info || !isset($types[$info[2]])) $errors[] = 'Image must be a JPG, PNG, WebP or GIF.';
-        else {
-            if (!is_dir(UPLOAD_DIR)) mkdir(UPLOAD_DIR, 0755, true);
-            $name = date('Ymd') . '-' . bin2hex(random_bytes(6)) . '.' . $types[$info[2]];
-            if (move_uploaded_file($f['tmp_name'], UPLOAD_DIR . '/' . $name)) {
-                if ($a['image'] !== '') @unlink(UPLOAD_DIR . '/' . basename($a['image']));
-                $a['image'] = $name;
-            } else $errors[] = 'Could not save the image. Check that the uploads folder is writable.';
-        }
+    $new = save_upload('image', $errors);
+    if ($new) {
+        if ($a['image'] !== '') @unlink(UPLOAD_DIR . '/' . basename($a['image']));
+        $a['image'] = $new;
     } elseif (isset($_POST['remove_image']) && $a['image'] !== '') {
         @unlink(UPLOAD_DIR . '/' . basename($a['image']));
         $a['image'] = '';
