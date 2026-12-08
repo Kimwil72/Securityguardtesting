@@ -3,3 +3,5 @@ Allow: /
 Disallow: /thank-you/
 
 Sitemap: https://securityguardtesting.com/sitemap.xml
+
+Sitemap: https://securityguardtesting.com/gazette/sitemap.xml

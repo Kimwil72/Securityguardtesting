@@ -1,0 +1,28 @@
+# Safeguard Testing Services
+
+> Safeguard Testing Services, a division of The Center for Psychological Services, LLC, provides remote MMPI-3 psychological fitness evaluations for Texas and New Mexico security officers, administered by licensed psychologists. Services are 100% telehealth.
+
+Key facts:
+- Texas: Level III Commissioned Security Officers and Level IV Personal Protection Officers must complete an MMPI-3 evaluation by a licensed psychologist under Texas Occupations Code § 1702.163; the result is a signed DPS Form PSP-13 (Declaration of Psychological and Emotional Health).
+- New Mexico: Level 3 (armed) security guards need a licensed psychologist's certification of mental suitability to carry a firearm.
+- Pricing: Basic Evaluation $250 (MMPI-3 plus the state form or determination); Comprehensive Evaluation $450 (adds a telehealth clinical interview and mental status exam).
+- The MMPI-3 is taken online through Pearson's Q-global platform; most candidates finish in 35 to 50 minutes.
+- No outcome is guaranteed: an evaluation can result in a favorable or non-favorable determination.
+- Contact: info@securityguardtesting.com, 817.533.0823, 4108 SW Green Oaks Blvd, Ste 170571, Arlington, TX 76003.
+
+## Services
+
+- [Home and pricing](https://securityguardtesting.com/): overview, pricing and FAQ
+- [Texas evaluations](https://securityguardtesting.com/texas/): Level III/IV MMPI-3 evaluations and Form PSP-13
+- [New Mexico evaluations](https://securityguardtesting.com/new-mexico/): Level 3 firearm suitability evaluations
+- [About](https://securityguardtesting.com/about/)
+
+## The Guardian Gazette
+
+- [The Guardian Gazette](https://securityguardtesting.com/gazette/): Texas and New Mexico security compliance articles
+- [Gazette article index for AI tools](https://securityguardtesting.com/gazette/llms.txt)
+
+## Optional
+
+- [Privacy policy](https://securityguardtesting.com/privacy/)
+- [Terms of service](https://securityguardtesting.com/terms/)
