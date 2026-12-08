@@ -1,11 +1,11 @@
 ---
 # cPanel Git Version Control deploy.
-# Copies the Guardian Gazette CMS plus robots.txt and llms.txt into public_html.
+# Copies the Guardian Gazette CMS plus robots.txt and llms.txt into the securityguardtesting.com site folder.
 # The rest of the main site is NOT touched. Articles (data/) and photos (uploads/)
 # already on the server are never overwritten.
 deployment:
   tasks:
-    - export DEPLOYPATH=$HOME/public_html/
+    - export DEPLOYPATH=$HOME/securityguardtesting.com/
     - /bin/mkdir -p ${DEPLOYPATH}gazette
     - /bin/cp -R public_html/gazette/. ${DEPLOYPATH}gazette/
     - /bin/cp public_html/robots.txt public_html/llms.txt ${DEPLOYPATH}
