@@ -30,6 +30,10 @@ const AD_SLOTS    = ['header' => ['Top banner', '728×90'], 'sidebar' => ['Sideb
 const SECTIONS    = ['articles' => 'Security Guard Articles', 'human' => 'Human Interest'];
 /* --------------------------------- */
 
+/* PHP 7.4 support: functions that only exist in PHP 8 */
+if (!function_exists('str_starts_with')) { function str_starts_with(string $h, string $n): bool { return $n === '' || strncmp($h, $n, strlen($n)) === 0; } }
+if (!function_exists('str_contains'))    { function str_contains(string $h, string $n): bool { return $n === '' || strpos($h, $n) !== false; } }
+
 define('ROOT', dirname(__DIR__));
 define('DATA_DIR', ROOT . '/data');
 define('UPLOAD_DIR', ROOT . '/uploads');
@@ -232,7 +236,7 @@ function setting(string $k): string
 }
 function set_setting(string $k, string $v): void
 {
-    db()->prepare('INSERT INTO settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value')->execute([$k, $v]);
+    db()->prepare('INSERT OR REPLACE INTO settings(key, value) VALUES(?, ?)')->execute([$k, $v]);
 }
 
 /* Saves an uploaded image from $_FILES[$field]. Returns the new file name, '' if none was sent, or null on error. */
@@ -267,8 +271,8 @@ function sponsor_status(array $s): string
 function sponsor_count(int $id, string $col): void
 {
     if (is_admin() || is_bot() || !in_array($col, ['views', 'clicks'], true)) return;
-    db()->prepare("INSERT INTO sponsor_stats(sponsor_id, day, $col) VALUES(?, ?, 1)
-                   ON CONFLICT(sponsor_id, day) DO UPDATE SET $col = $col + 1")->execute([$id, date('Y-m-d')]);
+    db()->prepare('INSERT OR IGNORE INTO sponsor_stats(sponsor_id, day) VALUES(?, ?)')->execute([$id, date('Y-m-d')]);
+    db()->prepare("UPDATE sponsor_stats SET $col = $col + 1 WHERE sponsor_id=? AND day=?")->execute([$id, date('Y-m-d')]);
 }
 /* Picks one live sponsor for a slot; sponsors with a higher weight show more often. */
 function pick_sponsor(string $slot): ?array

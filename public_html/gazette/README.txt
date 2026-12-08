@@ -1,6 +1,6 @@
 SecurityGuardTesting CMS — install on hosting.com (cPanel)
 
-1. In cPanel > Select PHP Version, choose PHP 8.1 or newer and make sure
+1. In cPanel > Select PHP Version, choose PHP 7.4 or newer (8.2+ recommended) and make sure
    "pdo_sqlite" is ticked.
 2. Upload the contents of this folder into public_html (File Manager > Upload,
    then Extract the zip). Keep the .htaccess files — they protect the data and
