@@ -1,14 +1,15 @@
 ---
 # cPanel Git Version Control deploy.
-# Copies the Guardian Gazette CMS plus robots.txt, llms.txt and the home page (index.html) into the securityguardtesting.com site folder.
-# The rest of the main site is NOT touched. Articles (data/) and photos (uploads/)
+# Copies the Guardian Gazette CMS plus robots.txt, llms.txt and the main site's HTML pages (with the Tag Manager code) into the securityguardtesting.com site folder.
+# Other main-site files (images, scripts) are NOT touched. Articles (data/) and photos (uploads/)
 # already on the server are never overwritten.
 deployment:
   tasks:
     - export DEPLOYPATH=$HOME/securityguardtesting.com/
     - /bin/mkdir -p ${DEPLOYPATH}gazette
     - /bin/cp -R public_html/gazette/. ${DEPLOYPATH}gazette/
-    - /bin/cp public_html/robots.txt public_html/llms.txt public_html/index.html ${DEPLOYPATH}
+    - /bin/cp public_html/robots.txt public_html/llms.txt public_html/index.html public_html/404.html ${DEPLOYPATH}
+    - for d in 404 _not-found about privacy terms texas new-mexico thank-you/basic thank-you/comprehensive; do /bin/mkdir -p ${DEPLOYPATH}$d && /bin/cp public_html/$d/index.html ${DEPLOYPATH}$d/; done
     # Remove the old static Gazette (the CMS replaces it). Only these exact old files and folders.
     - /bin/rm -f ${DEPLOYPATH}gazette/index.html ${DEPLOYPATH}gazette/index.txt ${DEPLOYPATH}gazette/__next.*
     - /bin/rm -rf ${DEPLOYPATH}gazette/category

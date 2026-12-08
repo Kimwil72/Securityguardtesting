@@ -8,6 +8,7 @@ const MAIN_SITE   = 'https://securityguardtesting.com/';
 const SITE_URL    = 'https://securityguardtesting.com/gazette/';   // full public address of the Gazette, with trailing slash
 const BASE        = '/gazette/';                                   // the same, path only
 const DEFAULT_IMAGE = 'https://securityguardtesting.com/hero-guard.jpg'; // share image when an article has no photo
+const GTM_ID      = 'GTM-WL6DJZ7X';  // Google Tag Manager container (can be changed in Admin › Ad codes)
 const PUBLISHER_LOGO = 'https://securityguardtesting.com/logo-white.png';
 const SITE_TAG    = 'Texas & New Mexico Security Compliance Journal';
 const TIMEZONE    = 'America/Chicago';

@@ -62,12 +62,13 @@ function page_head(string $title, string $active = 'home', array $seo = []): voi
 <link rel="icon" href="<?= BASE ?>assets/logo-mark.png">
 <link rel="stylesheet" href="<?= BASE ?>assets/style.css">
 <?php foreach ($seo['schema'] ?? [] as $s) echo json_ld($s), "\n"; ?>
-<?php $ga = setting('ga4_id'); if ($ga !== '' && !is_admin()): ?>
-<script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($ga) ?>"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','<?= e($ga) ?>');
-document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a');if(!a)return;
-if(a.href.indexOf('/gazette/go.php')>-1)gtag('event','sponsor_click',{link_url:a.href});
-else if(a.href.indexOf('<?= e(MAIN_SITE) ?>')===0&&a.href.indexOf('/gazette/')<0)gtag('event','get_started_click',{link_text:a.textContent.trim().slice(0,40),page_path:location.pathname});});</script>
+<?php $gtm = setting('gtm_id') ?: GTM_ID; $ga = setting('ga4_id'); if (!is_admin() && ($gtm !== '' || $ga !== '')): ?>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}</script>
+<?php if ($gtm !== ''): ?><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','<?= e($gtm) ?>');</script><?php endif ?>
+<?php if ($ga !== ''): ?><script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($ga) ?>"></script><script>gtag('js',new Date());gtag('config','<?= e($ga) ?>');</script><?php endif ?>
+<script>document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a');if(!a)return;
+if(a.href.indexOf('/gazette/go.php')>-1)dataLayer.push({event:'sponsor_click',link_url:a.href});
+else if(a.href.indexOf('<?= e(MAIN_SITE) ?>')===0&&a.href.indexOf('/gazette/')<0)dataLayer.push({event:'get_started_click',link_text:a.textContent.trim().slice(0,40),page_path:location.pathname});});</script>
 <?php endif ?>
 <?= setting('head_code') ?>
 </head>
