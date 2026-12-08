@@ -1,0 +1,5 @@
+User-Agent: *
+Allow: /
+Disallow: /thank-you/
+
+Sitemap: https://securityguardtesting.com/sitemap.xml
