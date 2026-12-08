@@ -9,7 +9,24 @@ deployment:
     - /bin/mkdir -p ${DEPLOYPATH}gazette
     - /bin/cp -R public_html/gazette/. ${DEPLOYPATH}gazette/
     - /bin/cp public_html/robots.txt public_html/llms.txt public_html/index.html public_html/404.html ${DEPLOYPATH}
-    - for d in 404 _not-found about privacy terms texas new-mexico thank-you/basic thank-you/comprehensive; do /bin/mkdir -p ${DEPLOYPATH}$d && /bin/cp public_html/$d/index.html ${DEPLOYPATH}$d/; done
+    - /bin/mkdir -p ${DEPLOYPATH}404
+    - /bin/cp public_html/404/index.html ${DEPLOYPATH}404/
+    - /bin/mkdir -p ${DEPLOYPATH}_not-found
+    - /bin/cp public_html/_not-found/index.html ${DEPLOYPATH}_not-found/
+    - /bin/mkdir -p ${DEPLOYPATH}about
+    - /bin/cp public_html/about/index.html ${DEPLOYPATH}about/
+    - /bin/mkdir -p ${DEPLOYPATH}privacy
+    - /bin/cp public_html/privacy/index.html ${DEPLOYPATH}privacy/
+    - /bin/mkdir -p ${DEPLOYPATH}terms
+    - /bin/cp public_html/terms/index.html ${DEPLOYPATH}terms/
+    - /bin/mkdir -p ${DEPLOYPATH}texas
+    - /bin/cp public_html/texas/index.html ${DEPLOYPATH}texas/
+    - /bin/mkdir -p ${DEPLOYPATH}new-mexico
+    - /bin/cp public_html/new-mexico/index.html ${DEPLOYPATH}new-mexico/
+    - /bin/mkdir -p ${DEPLOYPATH}thank-you/basic
+    - /bin/cp public_html/thank-you/basic/index.html ${DEPLOYPATH}thank-you/basic/
+    - /bin/mkdir -p ${DEPLOYPATH}thank-you/comprehensive
+    - /bin/cp public_html/thank-you/comprehensive/index.html ${DEPLOYPATH}thank-you/comprehensive/
     # Remove the old static Gazette (the CMS replaces it). Only these exact old files and folders.
     - /bin/rm -f ${DEPLOYPATH}gazette/index.html ${DEPLOYPATH}gazette/index.txt ${DEPLOYPATH}gazette/__next.*
     - /bin/rm -rf ${DEPLOYPATH}gazette/category
