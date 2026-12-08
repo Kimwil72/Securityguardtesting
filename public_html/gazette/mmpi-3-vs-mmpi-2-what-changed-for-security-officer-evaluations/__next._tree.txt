@@ -1,5 +1,0 @@
-:HL["/_next/static/chunks/0bt387f09te0l.css","style"]
-:HL["/_next/static/media/83afe278b6a6bb3c-s.p.2bn3s6zvc0dyp.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/logo-white.png","image"]
-:HL["https://cdn.sanity.io/images/kisbm18x/production/3a71aa3f3bb98e51f66e703ef18a3cd39ab4696d-720x720.jpg?rect=0,180,720,360&w=1400&h=700&fit=crop","image"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"gazette","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"mmpi-3-vs-mmpi-2-what-changed-for-security-officer-evaluations","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"kLXcOjUK20fhbSe_-EozF"}

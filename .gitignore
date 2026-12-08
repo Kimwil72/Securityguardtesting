@@ -1,0 +1,5 @@
+public_html/gazette/data/*
+!public_html/gazette/data/.htaccess
+public_html/gazette/uploads/*
+!public_html/gazette/uploads/.htaccess
+.DS_Store

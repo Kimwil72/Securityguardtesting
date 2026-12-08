@@ -1,0 +1,35 @@
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /gazette/
+
+# Duplicate article: one address only
+RewriteRule ^mmpi-3-vs-mmpi-2-what-changed-for-security-officer-evaluations/?$ /gazette/mmpi-3-vs-mmpi-2-what-changed/ [R=301,L]
+
+# Machine-readable files
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteRule ^feed\.xml$ feed.php [L]
+RewriteRule ^llms\.txt$ llms.php [L]
+
+# Clean addresses
+RewriteRule ^articles/?$ list.php?section=articles [L,QSA]
+RewriteRule ^human-interest/?$ list.php?section=human [L,QSA]
+RewriteRule ^category/([a-z0-9-]+)/?$ list.php?catslug=$1 [L,QSA]
+
+# Add the trailing slash to article addresses
+RewriteCond %{REQUEST_URI} !^/gazette/(admin|assets|inc|data|uploads)(/|$)
+RewriteRule ^([a-z0-9-]+)$ /gazette/$1/ [R=301,L]
+
+# /gazette/some-article/ -> article page
+RewriteCond %{REQUEST_URI} !^/gazette/(admin|assets|inc|data|uploads)(/|$)
+RewriteRule ^([a-z0-9-]+)/$ article.php?s=$1 [L,QSA]
+</IfModule>
+
+<FilesMatch "(?i)\.(db|sqlite|md|log)$">
+  Require all denied
+</FilesMatch>
+<Files "README.txt">
+  Require all denied
+</Files>
