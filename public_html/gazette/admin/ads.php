@@ -36,5 +36,5 @@ admin_head('Ad codes'); ?>
   <?php endforeach ?>
   <p style="margin-top:20px"><button class="abtn red">Save ads</button></p>
 </form>
-<p class="hint">Only paste code from ad networks you trust — it runs on every visitor’s page. For AdSense you also need an <b>ads.txt</b> file in public_html (AdSense gives you its contents).</p>
+<p class="hint">Only paste code from ad networks you trust — it runs on every visitor’s page. For AdSense you also need an <b>ads.txt</b> file in the <b>securityguardtesting.com</b> folder (not public_html, which belongs to cfpsonline.com). AdSense gives you its contents.</p>
 <?php admin_foot();
