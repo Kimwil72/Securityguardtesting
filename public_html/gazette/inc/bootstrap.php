@@ -97,6 +97,12 @@ function db(): PDO
     foreach (['author_title' => "TEXT NOT NULL DEFAULT ''", 'reviewer' => "TEXT NOT NULL DEFAULT ''"] as $c => $def) {
         if (!in_array($c, $cols, true)) $pdo->exec("ALTER TABLE articles ADD COLUMN $c $def");
     }
+    $ucols = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(), 'name');
+    // Existing accounts (made by setup.php) become owners
+    foreach (['role' => "TEXT NOT NULL DEFAULT 'owner'", 'name' => "TEXT NOT NULL DEFAULT ''", 'active' => 'INTEGER NOT NULL DEFAULT 1',
+              'ver' => 'INTEGER NOT NULL DEFAULT 1', 'last_login' => "TEXT NOT NULL DEFAULT ''", 'created_at' => "TEXT NOT NULL DEFAULT ''"] as $c => $def) {
+        if (!in_array($c, $ucols, true)) $pdo->exec("ALTER TABLE users ADD COLUMN $c $def");
+    }
     return $pdo;
 }
 
@@ -117,12 +123,32 @@ function csrf_check(): void
 }
 
 function is_admin(): bool { return !empty($_SESSION['uid']); }
+/* The signed-in account, or null. Disabled accounts and changed passwords end other sessions at once. */
+function current_user(): ?array
+{
+    static $u = false;
+    if ($u !== false) return $u;
+    $u = null;
+    if (!is_admin()) return null;
+    $q = db()->prepare('SELECT * FROM users WHERE id=? AND active=1');
+    $q->execute([(int)$_SESSION['uid']]);
+    $row = $q->fetch();
+    if ($row && (int)$row['ver'] === (int)($_SESSION['ver'] ?? 0)) $u = $row;
+    return $u;
+}
+function is_owner(): bool { $u = current_user(); return $u !== null && $u['role'] === 'owner'; }
 function require_login(): void
 {
     if (!is_admin()) { header('Location: login.php'); exit; }
+    if (!current_user()) { $_SESSION = []; session_destroy(); header('Location: login.php'); exit; }
     // sign out after 2 hours idle
     if (time() - ($_SESSION['seen'] ?? 0) > 7200) { session_destroy(); header('Location: login.php?timeout=1'); exit; }
     $_SESSION['seen'] = time();
+}
+function require_owner(): void
+{
+    require_login();
+    if (!is_owner()) { http_response_code(403); exit('Only an owner can do this.'); }
 }
 
 function slugify(string $s): string

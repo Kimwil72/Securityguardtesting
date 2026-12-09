@@ -13,10 +13,11 @@ if (!$done && $_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif (strlen($pass) < 10) $err = 'Password must be at least 10 characters.';
     elseif ($pass !== ($_POST['confirm'] ?? '')) $err = 'Passwords do not match.';
     else {
-        db()->prepare('INSERT INTO users(username, pass_hash) VALUES(?, ?)')->execute([$user, password_hash($pass, PASSWORD_DEFAULT)]);
+        db()->prepare('INSERT INTO users(username, pass_hash, role, created_at) VALUES(?, ?, ?, ?)')->execute([$user, password_hash($pass, PASSWORD_DEFAULT), 'owner', now()]);
         if (isset($_POST['samples'])) seed_samples();
         session_regenerate_id(true);
         $_SESSION['uid'] = (int)db()->lastInsertId() ?: 1;
+        $_SESSION['ver'] = 1;
         $_SESSION['seen'] = time();
         header('Location: admin/index.php');
         exit;

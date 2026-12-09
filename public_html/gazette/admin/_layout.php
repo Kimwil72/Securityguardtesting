@@ -10,7 +10,7 @@ function admin_head(string $title): void
 <link rel="icon" href="../assets/logo-mark.png"><link rel="stylesheet" href="../assets/style.css">
 </head><body>
 <div class="strip"><div class="wrap"><span><b><?= e(SITE_NAME) ?></b> · Admin</span>
-<?php if (is_admin()): ?><span><a href="index.php">Articles</a> · <a href="edit.php">New article</a> · <a href="sponsors.php">Sponsors</a> · <a href="ads.php">Ad codes</a> · <a href="password.php">Password</a> · <a href="../index.php">View site</a> · <a href="logout.php?csrf=<?= csrf_token() ?>">Sign out</a></span><?php endif ?>
+<?php if (is_admin()): ?><span><a href="index.php">Articles</a> · <a href="edit.php">New article</a> · <a href="sponsors.php">Sponsors</a> · <a href="ads.php">Ad codes</a><?php if (is_owner()): ?> · <a href="users.php">Users</a><?php endif ?> · <a href="password.php">Password</a> · <a href="../index.php">View site</a> · <a href="logout.php?csrf=<?= csrf_token() ?>">Sign out</a></span><?php endif ?>
 </div></div>
 <main class="adm">
 <?php }

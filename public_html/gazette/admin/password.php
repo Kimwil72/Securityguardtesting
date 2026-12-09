@@ -11,7 +11,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif (strlen($new) < 10) flash('New password must be at least 10 characters.', true);
     elseif ($new !== ($_POST['confirm'] ?? '')) flash('New passwords do not match.', true);
     else {
-        db()->prepare('UPDATE users SET pass_hash=? WHERE id=?')->execute([password_hash($new, PASSWORD_DEFAULT), $_SESSION['uid']]);
+        // Bumping ver signs this account out everywhere else
+        db()->prepare('UPDATE users SET pass_hash=?, ver=ver+1 WHERE id=?')->execute([password_hash($new, PASSWORD_DEFAULT), $_SESSION['uid']]);
+        $_SESSION['ver'] = (int)($_SESSION['ver'] ?? 0) + 1;
         flash('Password changed.');
     }
     header('Location: password.php');
@@ -21,6 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 admin_head('Change password'); ?>
 <div style="max-width:420px">
   <h1>Change password</h1>
+  <p>Signed in as <b><?= e(current_user()['username']) ?></b>. Changing your password signs you out on other devices.</p>
   <?= flash() ?>
   <form method="post">
     <?= csrf_field() ?>

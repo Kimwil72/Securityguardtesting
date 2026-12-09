@@ -12,13 +12,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($q->fetchColumn() >= 5) {
         $err = 'Too many failed attempts. Try again in 15 minutes.';
     } else {
-        $u = db()->prepare('SELECT * FROM users WHERE username=?');
+        $u = db()->prepare('SELECT * FROM users WHERE username=? COLLATE NOCASE AND active=1');
         $u->execute([trim((string)($_POST['username'] ?? ''))]);
         $user = $u->fetch();
         if ($user && password_verify((string)($_POST['password'] ?? ''), $user['pass_hash'])) {
             session_regenerate_id(true);
-            $_SESSION['uid'] = $user['id'];
+            $_SESSION['uid'] = (int)$user['id'];
+            $_SESSION['ver'] = (int)$user['ver'];
             $_SESSION['seen'] = time();
+            db()->prepare('UPDATE users SET last_login=? WHERE id=?')->execute([now(), $user['id']]);
             db()->prepare('DELETE FROM login_attempts WHERE ip=?')->execute([$ip]);
             header('Location: index.php');
             exit;
